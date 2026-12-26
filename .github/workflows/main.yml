@@ -10,7 +10,6 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
-    # Распаковка архива GameLoopBoost.zip
     - name: Extract Source
       shell: pwsh
       run: |
@@ -21,23 +20,20 @@ jobs:
         Expand-Archive -Path "GameLoopBoost.zip" -DestinationPath extracted -Force
         Get-ChildItem -Path extracted -Recurse | Select-Object FullName
 
-    # Настройка MSBuild
     - name: Setup MSBuild
       uses: microsoft/setup-msbuild@v2
 
-    # Сборка проекта под Win32 (x86)
     - name: Build Solution (Win32)
       shell: pwsh
       run: |
         $proj = Get-ChildItem -Path extracted -Filter *.vcxproj -Recurse | Select-Object -First 1
         if (-not $proj) {
-            Write-Error "No .vcxproj found in extracted archive!"
+            Write-Error "No .vcxproj found!"
             exit 1
         }
         Write-Host "Found project: $($proj.FullName)"
         msbuild $proj.FullName /p:Configuration=Release /p:Platform=Win32 /p:RuntimeLibrary=MultiThreaded /p:CharacterSet=MultiByte /v:minimal
 
-    # Загрузка готового .exe как артефакта
     - name: Upload Artifact
       uses: actions/upload-artifact@v4
       with:
