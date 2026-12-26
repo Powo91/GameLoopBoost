@@ -28,7 +28,7 @@ jobs:
       run: |
         $proj = Get-ChildItem -Path extracted -Filter *.vcxproj -Recurse | Select-Object -First 1
         if (-not $proj) {
-            Write-Error "No .vcxproj found!"
+            Write-Error "No .vcxproj found in extracted archive!"
             exit 1
         }
         Write-Host "Found project: $($proj.FullName)"
